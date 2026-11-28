@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Produtos em Bytes · AEDs III</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="topo">
+        <div class="topo-texto">
+            <h1>Produtos em Bytes</h1>
+            <p>CRUD de produtos gravado num único vetor de bytes, como se fosse um arquivo binário, e guardado no localStorage do navegador.</p>
+        </div>
+    </header>
+
+    <main class="conteudo">
+        <section class="painel painel-operacoes" aria-labelledby="titulo-operacoes">
+            <h2 id="titulo-operacoes">Operações</h2>
+            <p class="descricao">Inclua, busque, altere ou exclua produtos. Cada operação lê e escreve direto no vetor de bytes.</p>
+        </section>
+
+        <section class="painel painel-arquivo" aria-labelledby="titulo-arquivo">
+            <h2 id="titulo-arquivo">Arquivo em bytes</h2>
+            <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros.</p>
+        </section>
+
+        <section class="painel painel-produtos" aria-labelledby="titulo-produtos">
+            <h2 id="titulo-produtos">Produtos no arquivo</h2>
+            <p class="descricao">Lista montada lendo o vetor de bytes do começo ao fim.</p>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <p>Trabalho Prático 4 · Algoritmos e Estruturas de Dados III · PUC Minas</p>
+    </footer>
+
+    <script src="js/ByteStream.js"></script>
+</body>
+</html>

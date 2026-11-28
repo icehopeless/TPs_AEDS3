@@ -1,0 +1,137 @@
+:root{
+    --cor-fundo: #f4f5f7;
+    --cor-superficie: #ffffff;
+    --cor-texto: #1c2430;
+    --cor-texto-suave: #556070;
+    --cor-borda: #d5dae1;
+    --cor-primaria: #0f6b5c;
+    --cor-primaria-escura: #0b5247;
+    --cor-perigo: #b42318;
+    --cor-foco: #1d4ed8;
+    --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+    --raio: 6px;
+    --espaco-1: 0.25rem;
+    --espaco-2: 0.5rem;
+    --espaco-3: 0.75rem;
+    --espaco-4: 1rem;
+    --espaco-6: 1.5rem;
+    --largura-maxima: 90rem;
+}
+
+*,
+*::before,
+*::after{
+    box-sizing: border-box;
+}
+
+body{
+    margin: 0;
+    font-family: var(--fonte-texto);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+}
+
+h1,
+h2,
+h3,
+p{
+    margin: 0;
+}
+
+h1,
+h2,
+h3{
+    line-height: 1.25;
+}
+
+h1{
+    font-size: 1.5rem;
+}
+
+h2{
+    font-size: 1.125rem;
+}
+
+h3{
+    font-size: 1rem;
+}
+
+:focus-visible{
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+.topo{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4) max(var(--espaco-4), calc((100% - var(--largura-maxima)) / 2));
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.topo-texto p{
+    max-width: 48rem;
+    margin-top: var(--espaco-1);
+    color: var(--cor-texto-suave);
+}
+
+.conteudo{
+    display: grid;
+    gap: var(--espaco-4);
+    max-width: var(--largura-maxima);
+    margin: 0 auto;
+    padding: var(--espaco-4);
+}
+
+.painel{
+    min-width: 0;
+    padding: var(--espaco-4);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+}
+
+.painel > * + *{
+    margin-top: var(--espaco-3);
+}
+
+.descricao{
+    font-size: 0.875rem;
+    color: var(--cor-texto-suave);
+}
+
+.rodape{
+    max-width: var(--largura-maxima);
+    margin: 0 auto;
+    padding: var(--espaco-2) var(--espaco-4) var(--espaco-6);
+    font-size: 0.875rem;
+    color: var(--cor-texto-suave);
+}
+
+@media (min-width: 64rem){
+    .conteudo{
+        grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+        grid-template-areas:
+            "operacoes arquivo"
+            "operacoes produtos";
+        align-items: start;
+    }
+
+    .painel-operacoes{
+        grid-area: operacoes;
+    }
+
+    .painel-arquivo{
+        grid-area: arquivo;
+    }
+
+    .painel-produtos{
+        grid-area: produtos;
+    }
+}
