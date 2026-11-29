@@ -13,7 +13,6 @@ class Visualizacao{
         dados: { nome: "Dados", tipo: "bytes de um registro que não dá para ler" }
     };
     static FORMATO_PRECO = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-    static DICA = "Passe o mouse sobre um byte ou clique nele para ver o que ele guarda. Pelo teclado, use Tab até a grade e as setas para andar pelos bytes.";
 
     constructor(grade, detalhes){
         this.grade = grade;
@@ -23,6 +22,10 @@ class Visualizacao{
         this.bytes = new Int8Array(0);
         this.selecionado = null;
         this.formato = "hex";
+        this.alturaDetalhes = 0;
+        this.tituloDetalhes = document.createElement("h3");
+        this.listaDetalhes = document.createElement("dl");
+        this.montarQuadro();
         this.grade.addEventListener("mouseover", (evento) => this.apontar(evento));
         this.grade.addEventListener("mouseleave", () => this.mostrar(this.selecionado));
         this.grade.addEventListener("click", (evento) => this.clicar(evento));
@@ -316,24 +319,53 @@ class Visualizacao{
         for (const celula of this.grade.querySelectorAll(".byte-atual, .campo-atual")){
             celula.classList.remove("byte-atual", "campo-atual");
         }
-        const detalhe = pos === null ? null : Visualizacao.detalharByte(this.linhas, this.bytes, pos);
-        if (detalhe === null){
-            this.detalhes.replaceChildren(Visualizacao.DICA);
-        }else{
+        if (pos !== null){
             const linha = this.linhas[this.indiceDaLinha(pos)];
             const segmento = linha.segmentos.find((s) => pos >= s.inicio && pos < s.fim);
             for (let i = segmento.inicio; i < segmento.fim; i++){
                 this.celulas[i].classList.add("campo-atual");
             }
             this.celulas[pos].classList.add("byte-atual");
-            this.escreverDetalhe(detalhe);
+        }
+        if (pos === null || this.selecionado === null){
+            this.detalhes.hidden = true;
+        }else{
+            this.escreverDetalhe(Visualizacao.detalharByte(this.linhas, this.bytes, pos));
+            this.detalhes.hidden = false;
+            this.ajustarAltura();
         }
     }
 
+    ajustarAltura(){
+        const limite = Math.round(window.innerHeight * 0.45);
+        this.alturaDetalhes = Math.min(limite, Math.max(this.alturaDetalhes, this.detalhes.offsetHeight));
+        this.detalhes.style.minHeight = this.alturaDetalhes + "px";
+    }
+
+    fecharDetalhes(){
+        const ativa = this.grade.querySelector(".linha-arquivo[tabindex='0']");
+        if (ativa !== null){
+            ativa.focus();
+        }
+        this.selecionado = null;
+        this.mostrar(null);
+    }
+
+    montarQuadro(){
+        const topo = document.createElement("div");
+        const fechar = document.createElement("button");
+        topo.className = "topo-detalhes";
+        fechar.type = "button";
+        fechar.className = "botao botao-pequeno";
+        fechar.textContent = "Fechar";
+        fechar.setAttribute("aria-label", "Fechar o detalhe do byte");
+        fechar.addEventListener("click", () => this.fecharDetalhes());
+        topo.append(this.tituloDetalhes, fechar);
+        this.detalhes.replaceChildren(topo, this.listaDetalhes);
+    }
+
     escreverDetalhe(detalhe){
-        const titulo = document.createElement("h3");
-        const lista = document.createElement("dl");
-        titulo.textContent = detalhe.titulo;
+        const itens = [];
         for (const [nome, valor] of detalhe.itens){
             const item = document.createElement("div");
             const termo = document.createElement("dt");
@@ -341,9 +373,18 @@ class Visualizacao{
             termo.textContent = nome;
             descricao.textContent = valor;
             item.append(termo, descricao);
-            lista.append(item);
+            itens.push(item);
         }
-        this.detalhes.replaceChildren(titulo, lista);
+        this.tituloDetalhes.textContent = detalhe.titulo;
+        this.listaDetalhes.replaceChildren(...itens);
+    }
+
+    manterVisivel(item){
+        const caixa = item.getBoundingClientRect();
+        const limite = this.detalhes.hidden ? window.innerHeight : this.detalhes.getBoundingClientRect().top;
+        if (caixa.bottom > limite){
+            window.scrollBy(0, caixa.bottom - limite + 8);
+        }
     }
 
     selecionar(pos, focar){
@@ -353,11 +394,12 @@ class Visualizacao{
         if (focar){
             this.grade.children[this.indiceDaLinha(pos)].focus();
         }
+        this.manterVisivel(this.grade.children[this.indiceDaLinha(pos)]);
     }
 
     apontar(evento){
         const celula = evento.target.closest(".byte");
-        if (celula !== null){
+        if (celula !== null && this.selecionado === null){
             this.mostrar(Number(celula.dataset.pos));
         }
     }
@@ -371,31 +413,44 @@ class Visualizacao{
 
     focar(evento){
         const item = evento.target.closest(".linha-arquivo");
-        if (item !== null && this.indiceDaLinha(this.selecionado) !== Array.prototype.indexOf.call(this.grade.children, item)){
-            this.selecionar(Number(item.dataset.inicio), false);
+        if (item !== null){
+            this.marcarLinhaAtiva(Number(item.dataset.inicio));
         }
     }
 
-    navegar(evento){
-        const atual = this.selecionado === null ? 0 : this.selecionado;
+    destinoDaTecla(tecla, atual){
         const linha = this.indiceDaLinha(atual);
         let destino = null;
-        if (evento.key === "ArrowRight" && atual + 1 < this.bytes.length){
+        if (tecla === "ArrowRight" && atual + 1 < this.bytes.length){
             destino = atual + 1;
-        }else if (evento.key === "ArrowLeft" && atual > 0){
+        }else if (tecla === "ArrowLeft" && atual > 0){
             destino = atual - 1;
-        }else if (evento.key === "ArrowDown" && linha + 1 < this.linhas.length){
+        }else if (tecla === "ArrowDown" && linha + 1 < this.linhas.length){
             destino = this.linhas[linha + 1].inicio;
-        }else if (evento.key === "ArrowUp" && linha > 0){
+        }else if (tecla === "ArrowUp" && linha > 0){
             destino = this.linhas[linha - 1].inicio;
-        }else if (evento.key === "Home"){
+        }else if (tecla === "Home"){
             destino = this.linhas[linha].inicio;
-        }else if (evento.key === "End"){
+        }else if (tecla === "End"){
             destino = this.linhas[linha].fim - 1;
+        }
+        return destino;
+    }
+
+    navegar(evento){
+        const item = evento.target.closest(".linha-arquivo");
+        let destino = null;
+        if (this.selecionado !== null){
+            destino = this.destinoDaTecla(evento.key, this.selecionado);
+        }else if (item !== null && this.destinoDaTecla(evento.key, Number(item.dataset.inicio)) !== null){
+            destino = Number(item.dataset.inicio);
         }
         if (destino !== null){
             evento.preventDefault();
             this.selecionar(destino, true);
+        }else if (evento.key === "Escape" && this.selecionado !== null){
+            evento.preventDefault();
+            this.fecharDetalhes();
         }
     }
 

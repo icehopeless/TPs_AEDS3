@@ -34,6 +34,7 @@
     --espaco-3: 0.75rem;
     --espaco-4: 1rem;
     --espaco-6: 1.5rem;
+    --espaco-8: 2rem;
     --largura-maxima: 90rem;
 }
 
@@ -107,6 +108,31 @@ h3{
     padding: var(--espaco-4) max(var(--espaco-4), calc((100% - var(--largura-maxima)) / 2));
     background: var(--cor-superficie);
     border-bottom: 1px solid var(--cor-borda);
+}
+
+.topo-acoes{
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.botao-perigo-suave{
+    color: var(--cor-perigo);
+    border-color: var(--cor-perigo);
+}
+
+.botao-perigo-suave:hover{
+    background: #fdecea;
+}
+
+.sem-javascript{
+    max-width: var(--largura-maxima);
+    margin: var(--espaco-4) auto 0;
+    padding: var(--espaco-3) var(--espaco-4);
+    color: #8a1c12;
+    background: #fdecea;
+    border: 1px solid #f1b3ab;
+    border-radius: 4px;
 }
 
 .topo-texto p{
@@ -210,6 +236,12 @@ input{
     background: var(--cor-superficie);
     border: 1px solid var(--cor-borda-campo);
     border-radius: 4px;
+}
+
+.erro-campo{
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--cor-perigo);
 }
 
 input[aria-invalid="true"]{
@@ -397,9 +429,12 @@ input[aria-invalid="true"]{
 
 .detalhes{
     position: sticky;
-    bottom: 0;
+    bottom: var(--espaco-2);
     z-index: 2;
+    max-height: 45vh;
+    overflow-y: auto;
     padding: var(--espaco-3);
+    box-shadow: 0 -2px 12px rgba(28, 36, 48, 0.18);
     font-size: 0.875rem;
     color: var(--cor-texto-suave);
     background: var(--cor-fundo-suave);
@@ -407,8 +442,15 @@ input[aria-invalid="true"]{
     border-radius: 4px;
 }
 
-.detalhes h3{
+.topo-detalhes{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
     margin-bottom: var(--espaco-2);
+}
+
+.detalhes h3{
     font-size: 0.9375rem;
     color: var(--cor-texto);
 }
@@ -428,6 +470,25 @@ input[aria-invalid="true"]{
     margin: 0;
     color: var(--cor-texto);
     overflow-wrap: anywhere;
+}
+
+.ajuda{
+    font-size: 0.875rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 4px;
+}
+
+.ajuda summary{
+    padding: var(--espaco-2) var(--espaco-3);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ajuda ul{
+    display: grid;
+    gap: var(--espaco-1);
+    margin: 0;
+    padding: 0 var(--espaco-4) var(--espaco-3) var(--espaco-8);
 }
 
 .legenda{
@@ -614,6 +675,11 @@ input[aria-invalid="true"]{
     outline-offset: 1px;
 }
 
+.byte:hover:not(.byte-atual){
+    outline: 2px solid var(--cor-texto);
+    outline-offset: -2px;
+}
+
 .linha-excluida .byte{
     background-image: var(--listras-excluido);
 }
@@ -775,5 +841,9 @@ input[aria-invalid="true"]{
     .coluna{
         display: grid;
         gap: var(--espaco-4);
+    }
+
+    .detalhes dl{
+        grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
     }
 }

@@ -6,6 +6,13 @@ const CAMPOS = ["nome", "categoria", "preco", "estoque"];
 const CATEGORIAS_SUGERIDAS = ["Papelaria", "Mercearia", "Padaria", "Limpeza", "Eletrônicos"];
 const ICONES = { sucesso: "✔ ", erro: "✖ ", aviso: "ℹ " };
 const ATRASO_PASSO = 550;
+const EXEMPLOS = [
+    ["Caderno 10 matérias", "Papelaria", 24.9, 30],
+    ["Pão de Queijo 1 kg", "Padaria", 32.5, 12],
+    ["Caneta Esferográfica Azul", "Papelaria", 2.75, 150],
+    ["Detergente Neutro 500 ml", "Limpeza", 2.79, 48],
+    ["Fone de Ouvido Bluetooth", "Eletrônicos", 129.9, 7]
+];
 const animacao = { temporizador: null, pendentes: [] };
 
 function elemento(id){
@@ -43,26 +50,44 @@ function lerCampos(prefixo){
     };
 }
 
+function limparErroDoCampo(entrada){
+    const aviso = elemento(entrada.id + "-erro");
+    entrada.removeAttribute("aria-invalid");
+    entrada.removeAttribute("aria-describedby");
+    if (aviso !== null){
+        aviso.remove();
+    }
+}
+
+function marcarCampo(entrada, texto){
+    const aviso = document.createElement("p");
+    aviso.id = entrada.id + "-erro";
+    aviso.className = "erro-campo";
+    aviso.textContent = texto;
+    entrada.after(aviso);
+    entrada.setAttribute("aria-invalid", "true");
+    entrada.setAttribute("aria-describedby", aviso.id);
+    esconderMensagem();
+    entrada.focus();
+}
+
 function marcarErro(prefixo, erro){
     for (const campo of CAMPOS){
-        elemento(prefixo + "-" + campo).removeAttribute("aria-invalid");
+        limparErroDoCampo(elemento(prefixo + "-" + campo));
     }
     if (erro !== null){
-        const entrada = elemento(prefixo + "-" + erro.campo);
-        entrada.setAttribute("aria-invalid", "true");
-        entrada.focus();
-        mostrarMensagem(erro.texto, "erro");
+        marcarCampo(elemento(prefixo + "-" + erro.campo), erro.texto);
     }
 }
 
 function localizarPeloId(campo, carregar){
     const entrada = elemento(campo);
     const erro = Validacao.validarId(entrada.value);
+    limparErroDoCampo(entrada);
     if (erro === null){
         carregar(Validacao.lerInteiro(entrada.value));
     }else{
-        mostrarMensagem(erro, "erro");
-        entrada.focus();
+        marcarCampo(entrada, erro);
     }
 }
 
@@ -242,6 +267,37 @@ function mostrarPassos(operacao){
     }
 }
 
+function carregarExemplos(){
+    const existentes = arquivo.readAll().length;
+    if (existentes === 0 || window.confirm("O arquivo já tem " + Arquivo.plural(existentes, "produto", "produtos") + ". Incluir mesmo assim os " + EXEMPLOS.length + " produtos de exemplo, com IDs novos, no fim do arquivo?")){
+        const passos = [];
+        const alterados = [[0, Arquivo.TAMANHO_CABECALHO]];
+        for (const [nome, categoria, preco, estoque] of EXEMPLOS){
+            const pos = arquivo.bytes.length;
+            const id = arquivo.create(new Produto(nome, categoria, preco, estoque));
+            passos.push({ texto: "Incluiu “" + nome + "” com o ID " + id + " no fim do arquivo, na posição " + pos + ".", inicio: pos, fim: arquivo.bytes.length });
+            alterados.push([pos, arquivo.bytes.length]);
+        }
+        passos.push({ texto: "Cada inclusão leu e regravou o último ID no cabeçalho e salvou o arquivo no localStorage.", inicio: 0, fim: Arquivo.TAMANHO_CABECALHO });
+        arquivo.passos = passos;
+        arquivo.alterados = alterados;
+        atualizarTela();
+        mostrarPassos("carregar os produtos de exemplo");
+        mostrarMensagem(EXEMPLOS.length + " produtos de exemplo incluídos no arquivo.", "sucesso");
+    }
+}
+
+function apagarArquivo(){
+    if (window.confirm("Apagar o arquivo inteiro? Todos os produtos e bytes serão perdidos.")){
+        arquivo.apagar();
+        elemento("form-alterar").hidden = true;
+        elemento("confirmar-exclusao").hidden = true;
+        atualizarTela();
+        mostrarPassos("apagar o arquivo");
+        mostrarMensagem("Arquivo apagado. Agora ele tem só o cabeçalho.", "sucesso");
+    }
+}
+
 function compactar(){
     const antes = arquivo.bytes.length;
     arquivo.reorganizar();
@@ -361,6 +417,7 @@ function carregarParaAlterar(id){
     const produto = arquivo.read(id);
     const formulario = elemento("form-alterar");
     marcarErro("alterar", null);
+    limparErroDoCampo(elemento("alterar-id"));
     mostrarPassos("ler o produto " + id + " para alterar");
     if (produto === null){
         formulario.hidden = true;
@@ -417,6 +474,7 @@ function alterar(evento){
 function carregarParaExcluir(id){
     const produto = arquivo.read(id);
     const confirmacao = elemento("confirmar-exclusao");
+    limparErroDoCampo(elemento("excluir-id"));
     mostrarPassos("ler o produto " + id + " para excluir");
     if (produto === null){
         confirmacao.hidden = true;
@@ -507,6 +565,13 @@ function iniciar(){
         elemento("animar-passos").checked = false;
     }
     elemento("pular-animacao").addEventListener("click", pularAnimacao);
+    elemento("carregar-exemplos").addEventListener("click", carregarExemplos);
+    elemento("apagar-arquivo").addEventListener("click", apagarArquivo);
+    for (const formulario of [elemento("form-incluir"), elemento("form-alterar"), elemento("form-localizar-alterar"), elemento("form-localizar-excluir")]){
+        formulario.addEventListener("input", function(evento){
+            limparErroDoCampo(evento.target);
+        });
+    }
     elemento("compactar").addEventListener("click", compactar);
     elemento("baixar").addEventListener("click", baixar);
     elemento("lista-passos").addEventListener("mouseover", destacarPasso);

@@ -290,6 +290,15 @@ class Arquivo{
         this.salvar();
     }
 
+    apagar(){
+        this.comecarOperacao();
+        const antes = this.bytes.length;
+        this.bytes = new Int8Array(Arquivo.TAMANHO_CABECALHO);
+        this.marcarAlterado(0, Arquivo.TAMANHO_CABECALHO);
+        this.registrar("Trocou os " + antes + " bytes do arquivo por um vetor novo, só com o cabeçalho: último ID usado = 0.", 0, Arquivo.TAMANHO_CABECALHO);
+        this.salvar();
+    }
+
     percorrer(){
         const resp = [];
         let pos = Arquivo.TAMANHO_CABECALHO;

@@ -12,7 +12,15 @@
             <h1>Produtos em Bytes</h1>
             <p>CRUD de produtos gravado num único vetor de bytes, como se fosse um arquivo binário, e guardado no localStorage do navegador.</p>
         </div>
+        <div class="topo-acoes">
+            <button type="button" class="botao" id="carregar-exemplos">Carregar exemplos</button>
+            <button type="button" class="botao botao-perigo-suave" id="apagar-arquivo">Apagar arquivo</button>
+        </div>
     </header>
+
+    <noscript>
+        <p class="sem-javascript">Esta página precisa do JavaScript ligado para funcionar.</p>
+    </noscript>
 
     <main class="conteudo">
         <div class="coluna">
@@ -135,6 +143,18 @@
             <section class="painel painel-arquivo" aria-labelledby="titulo-arquivo">
                 <h2 id="titulo-arquivo">Arquivo em bytes</h2>
                 <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros. Cada linha da grade é um registro, e cada cor é um campo.</p>
+                <details class="ajuda">
+                    <summary>Como o arquivo é organizado</summary>
+                    <ul>
+                        <li>Os 4 primeiros bytes são o <strong>cabeçalho</strong>: um int com o último ID usado.</li>
+                        <li>Cada <strong>registro</strong> começa com a lápide (1 byte: ' ' para válido e '*' para excluído) e o tamanho (short de 2 bytes). Depois vêm os bytes do produto.</li>
+                        <li>O produto é gravado nesta ordem: ID (int), nome e categoria (texto com 2 bytes de tamanho e depois UTF-8), preço (float), estoque (int) e data de cadastro (int com os dias desde 01/01/1970).</li>
+                        <li><strong>Excluir</strong> só troca a lápide para '*'. Os bytes do produto continuam no arquivo até ele ser compactado.</li>
+                        <li><strong>Alterar</strong> regrava no mesmo lugar quando o registro novo cabe no espaço do antigo, e zera a sobra. Quando não cabe, marca o antigo como excluído e grava o novo no fim.</li>
+                        <li><strong>Buscar</strong> percorre o arquivo do começo ao fim, um registro de cada vez.</li>
+                        <li><strong>Compactar</strong> copia só os registros válidos para um vetor novo, sem excluídos e sem sobras.</li>
+                    </ul>
+                </details>
                 <div class="barra-arquivo">
                     <p id="resumo-arquivo" class="resumo-arquivo"></p>
                     <div class="acoes-arquivo">
@@ -162,8 +182,9 @@
                     <li><span class="amostra amostra-excluida" aria-hidden="true"></span>Registro excluído</li>
                     <li><span class="amostra amostra-alterado" aria-hidden="true"></span>Alterado na última operação</li>
                 </ul>
+                <p class="descricao">Clique num byte, ou toque nele no celular, para ver o que ele guarda. Pelo teclado, use Tab até a grade: as setas para os lados andam de byte em byte, as setas para cima e para baixo trocam de registro, e Esc fecha o detalhe.</p>
                 <ol id="grade" class="grade" aria-label="Registros do arquivo, na ordem em que estão gravados"></ol>
-                <div id="detalhes-byte" class="detalhes" aria-live="polite"></div>
+                <div id="detalhes-byte" class="detalhes" aria-live="polite" hidden></div>
             </section>
 
             <section class="painel painel-produtos" aria-labelledby="titulo-produtos">
