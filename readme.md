@@ -254,7 +254,7 @@ A página também escuta o evento `storage`. Se o arquivo for alterado em outra 
 
 ## Demonstração em vídeo
 
-**Link do vídeo:** inserir aqui o link para o vídeo de até 5 minutos demonstrando o uso da visualização.
+**Link do vídeo:** [link do vídeo](https://youtu.be/1rqNCgwb71Q)
 
 Sugestão de roteiro para a demonstração:
 
@@ -285,7 +285,8 @@ Sugestão de roteiro para a demonstração:
   **Sim.** A página está implementada em `TP4/index.html`, com os arquivos JavaScript e CSS correspondentes. Ela permite incluir, buscar, alterar e excluir produtos e visualizar o arquivo em bytes.
 
 - **Há um vídeo de até 5 minutos demonstrando o uso da visualização?** 
-
+   **Sim.** Em: https://youtu.be/1rqNCgwb71Q
+  
 - **O trabalho foi criado apenas com HTML, CSS e JS?**  <br>
   **Sim.** A aplicação foi desenvolvida somente com HTML para a estrutura da página, CSS para a estilização e JavaScript para a implementação do CRUD, da persistência no localStorage, da serialização dos produtos e da visualização dos bytes.
 
