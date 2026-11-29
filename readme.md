@@ -25,7 +25,7 @@ Cada produto possui os seguintes dados:
 
 A aplicação permite executar as operações pela interface gráfica e, ao mesmo tempo, acompanhar como cada operação modifica o arquivo de bytes. O conteúdo do arquivo é persistido no `localStorage` do navegador, utilizando a chave `aeds3-tp4-produtos.db`. Dessa forma, os dados continuam disponíveis quando a página é recarregada no mesmo navegador.
 
-A página está disponível na branch `TP4` do repositório do grupo: [TPs_AEDS3](https://github.com/icehopeless/TPs_AEDS3/tree/TP4).
+A página está disponível na branch `TP4`, na pasta TP4 do repositório do grupo: [TPs_AEDS3](https://github.com/icehopeless/TPs_AEDS3/tree/TP4).
 
 ## Tecnologias utilizadas
 
