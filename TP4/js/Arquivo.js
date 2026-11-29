@@ -108,15 +108,50 @@ class Arquivo{
         return produto.id;
     }
 
-    read(id){
+    localizar(id){
         let resp = null;
         let pos = Arquivo.TAMANHO_CABECALHO;
         while (resp === null && pos < this.bytes.length){
             const registro = this.lerRegistro(pos);
             if (registro.produto !== null && registro.produto.id === id){
-                resp = registro.produto;
+                resp = registro;
             }
             pos += Arquivo.BYTES_LAPIDE_E_TAMANHO + registro.tamanho;
+        }
+        return resp;
+    }
+
+    read(id){
+        const registro = this.localizar(id);
+        return registro === null ? null : registro.produto;
+    }
+
+    update(produto){
+        const registro = this.localizar(produto.id);
+        let resp = false;
+        if (registro !== null){
+            const dados = produto.toByteArray();
+            const inicioDados = registro.posicao + Arquivo.BYTES_LAPIDE_E_TAMANHO;
+            if (dados.length <= registro.tamanho){
+                this.bytes.fill(0, inicioDados, inicioDados + registro.tamanho);
+                this.bytes.set(dados, inicioDados);
+            }else{
+                this.bytes.set(ByteStream.writeByte(Arquivo.LAPIDE_EXCLUIDA), registro.posicao);
+                this.acrescentar(dados);
+            }
+            this.salvar();
+            resp = true;
+        }
+        return resp;
+    }
+
+    delete(id){
+        const registro = this.localizar(id);
+        let resp = false;
+        if (registro !== null){
+            this.bytes.set(ByteStream.writeByte(Arquivo.LAPIDE_EXCLUIDA), registro.posicao);
+            this.salvar();
+            resp = true;
         }
         return resp;
     }
