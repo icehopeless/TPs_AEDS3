@@ -1,23 +1,79 @@
 class Visualizacao{
-    constructor(grade){
+    static CAMPOS = {
+        cabecalho: { nome: "Cabeçalho", tipo: "int de 4 bytes com o último ID usado" },
+        lapide: { nome: "Lápide", tipo: "byte: ' ' marca registro válido e '*' marca registro excluído" },
+        tamanho: { nome: "Tamanho do registro", tipo: "short de 2 bytes com a quantidade de bytes de dados" },
+        id: { nome: "ID", tipo: "int de 4 bytes" },
+        nome: { nome: "Nome", tipo: "texto: 2 bytes com o tamanho, depois os caracteres em UTF-8" },
+        categoria: { nome: "Categoria", tipo: "texto: 2 bytes com o tamanho, depois os caracteres em UTF-8" },
+        preco: { nome: "Preço", tipo: "float de 4 bytes" },
+        estoque: { nome: "Estoque", tipo: "int de 4 bytes" },
+        data: { nome: "Data de cadastro", tipo: "int de 4 bytes com os dias desde 01/01/1970" },
+        sobra: { nome: "Sobra", tipo: "bytes zerados que sobraram quando uma alteração gravou um registro menor no mesmo lugar" },
+        dados: { nome: "Dados", tipo: "bytes de um registro que não dá para ler" }
+    };
+    static FORMATO_PRECO = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    static DICA = "Passe o mouse sobre um byte ou clique nele para ver o que ele guarda. Pelo teclado, use Tab até a grade e as setas para andar pelos bytes.";
+
+    constructor(grade, detalhes){
         this.grade = grade;
+        this.detalhes = detalhes;
+        this.linhas = [];
+        this.celulas = [];
+        this.bytes = new Int8Array(0);
+        this.selecionado = null;
+        this.formato = "hex";
+        this.grade.addEventListener("mouseover", (evento) => this.apontar(evento));
+        this.grade.addEventListener("mouseleave", () => this.mostrar(this.selecionado));
+        this.grade.addEventListener("click", (evento) => this.clicar(evento));
+        this.grade.addEventListener("keydown", (evento) => this.navegar(evento));
+        this.grade.addEventListener("focusin", (evento) => this.focar(evento));
     }
 
     static hex(valor){
         return (valor & 0xFF).toString(16).toUpperCase().padStart(2, "0");
     }
 
+    static formatarByte(valor, formato){
+        return formato === "decimal" ? String(valor) : Visualizacao.hex(valor);
+    }
+
+    static ehPrefixo(segmento, pos){
+        return (segmento.campo === "nome" || segmento.campo === "categoria") && pos < segmento.inicio + 2;
+    }
+
     static mapear(arquivo){
-        const linhas = [{
-            tipo: "cabecalho",
-            inicio: 0,
-            fim: Arquivo.TAMANHO_CABECALHO,
-            segmentos: [{ campo: "cabecalho", inicio: 0, fim: Arquivo.TAMANHO_CABECALHO, valor: ByteStream.readInt(arquivo.bytes, 0) }]
-        }];
+        const linhas = [Visualizacao.mapearCabecalho(arquivo.bytes)];
         for (const registro of arquivo.percorrer()){
             linhas.push(Visualizacao.mapearRegistro(arquivo.bytes, registro));
         }
         return linhas;
+    }
+
+    static mapearCabecalho(bytes){
+        return {
+            tipo: "cabecalho",
+            inicio: 0,
+            fim: Arquivo.TAMANHO_CABECALHO,
+            segmentos: [{ campo: "cabecalho", inicio: 0, fim: Arquivo.TAMANHO_CABECALHO, valor: ByteStream.readInt(bytes, 0) }]
+        };
+    }
+
+    static lerLinha(bytes, inicio){
+        let resp = Visualizacao.mapearCabecalho(bytes);
+        if (inicio >= Arquivo.TAMANHO_CABECALHO){
+            resp = Visualizacao.mapearRegistro(bytes, { posicao: inicio, lapide: ByteStream.readByte(bytes, inicio), tamanho: ByteStream.readShort(bytes, inicio + 1) });
+        }
+        return resp;
+    }
+
+    static limites(linha){
+        return {
+            tipo: linha.tipo,
+            inicio: linha.inicio,
+            fim: linha.fim,
+            segmentos: linha.segmentos.map((segmento) => ({ campo: segmento.campo, inicio: segmento.inicio, fim: segmento.fim }))
+        };
     }
 
     static mapearRegistro(bytes, registro){
@@ -57,6 +113,110 @@ class Visualizacao{
         return resp;
     }
 
+    static nomearCampo(linha, segmento){
+        let resp = "Cabeçalho do arquivo";
+        if (linha.tipo === "registro"){
+            const dono = linha.id === null ? " de um registro excluído" : " do produto " + linha.id + (linha.valido ? "" : ", excluído");
+            resp = Visualizacao.CAMPOS[segmento.campo].nome + dono;
+        }
+        return resp;
+    }
+
+    static descreverIntervalo(segmento){
+        const quantidade = segmento.fim - segmento.inicio;
+        return quantidade === 1 ? segmento.inicio + " (1 byte)" : segmento.inicio + " a " + (segmento.fim - 1) + " (" + quantidade + " bytes)";
+    }
+
+    static formatarValor(segmento){
+        let resp = String(segmento.valor);
+        if (segmento.campo === "cabecalho"){
+            resp = segmento.valor + " (último ID usado)";
+        }else if (segmento.campo === "lapide"){
+            resp = segmento.valor === " " ? "' ' (registro válido)" : "'*' (registro excluído)";
+        }else if (segmento.campo === "tamanho"){
+            resp = segmento.valor + " bytes de dados";
+        }else if (segmento.campo === "nome" || segmento.campo === "categoria"){
+            resp = "“" + segmento.valor + "”";
+        }else if (segmento.campo === "preco"){
+            resp = Visualizacao.FORMATO_PRECO.format(segmento.valor);
+        }else if (segmento.campo === "sobra" || segmento.campo === "dados"){
+            resp = "não usado";
+        }
+        return resp;
+    }
+
+    static descreverValor(valor){
+        let resp = Visualizacao.hex(valor) + " em hexadecimal · " + valor + " em decimal";
+        if (valor < 0){
+            resp += " com sinal, como o byte do Java · " + (valor & 0xFF) + " sem sinal";
+        }
+        return resp;
+    }
+
+    static bytesDoCaractere(valor){
+        const semSinal = valor & 0xFF;
+        let resp = 1;
+        if (semSinal >= 0xF0){
+            resp = 4;
+        }else if (semSinal >= 0xE0){
+            resp = 3;
+        }else if (semSinal >= 0xC0){
+            resp = 2;
+        }
+        return resp;
+    }
+
+    static caractereDoByte(bytes, segmento, pos){
+        let inicio = segmento.inicio + 2;
+        let resp = null;
+        while (resp === null && inicio < segmento.fim){
+            const fim = Math.min(inicio + Visualizacao.bytesDoCaractere(bytes[inicio]), segmento.fim);
+            if (pos < fim){
+                resp = { inicio: inicio, fim: fim, texto: new TextDecoder().decode(bytes.slice(inicio, fim)) };
+            }
+            inicio = fim;
+        }
+        return resp;
+    }
+
+    static descreverCaractere(bytes, caractere){
+        const quantidade = caractere.fim - caractere.inicio;
+        let resp = "“" + caractere.texto + "”, que ocupa 1 byte em UTF-8";
+        if (quantidade > 1){
+            const codigos = Array.from(bytes.slice(caractere.inicio, caractere.fim), (valor) => Visualizacao.hex(valor)).join(" ");
+            const ligacao = quantidade === 2 ? " e " : " a ";
+            resp = "“" + caractere.texto + "”, que ocupa " + quantidade + " bytes em UTF-8: " + codigos + ", nas posições " + caractere.inicio + ligacao + (caractere.fim - 1);
+        }
+        return resp;
+    }
+
+    static montarDetalhe(linha, segmento, bytes, pos){
+        const itens = [
+            ["Valor guardado", Visualizacao.descreverValor(bytes[pos])],
+            ["Campo", Visualizacao.nomearCampo(linha, segmento)],
+            ["Tipo", Visualizacao.CAMPOS[segmento.campo].tipo],
+            ["Bytes do campo", Visualizacao.descreverIntervalo(segmento)],
+            ["Valor do campo", Visualizacao.formatarValor(segmento)]
+        ];
+        if (Visualizacao.ehPrefixo(segmento, pos)){
+            itens.push(["Observação", "Este byte faz parte dos 2 bytes que guardam o tamanho do texto: " + (segmento.fim - segmento.inicio - 2) + " bytes."]);
+        }else if (segmento.campo === "nome" || segmento.campo === "categoria"){
+            itens.push(["Caractere", Visualizacao.descreverCaractere(bytes, Visualizacao.caractereDoByte(bytes, segmento, pos))]);
+        }
+        return { titulo: "Byte na posição " + pos, itens: itens };
+    }
+
+    static detalharByte(linhas, bytes, pos){
+        const linha = linhas.find((candidata) => pos >= candidata.inicio && pos < candidata.fim);
+        let resp = null;
+        if (linha !== undefined){
+            const lida = Visualizacao.lerLinha(bytes, linha.inicio);
+            const segmento = lida.segmentos.find((candidato) => pos >= candidato.inicio && pos < candidato.fim);
+            resp = Visualizacao.montarDetalhe(lida, segmento, bytes, pos);
+        }
+        return resp;
+    }
+
     static rotular(linha){
         let titulo = "Cabeçalho";
         if (linha.tipo === "registro"){
@@ -86,18 +246,19 @@ class Visualizacao{
         return resp;
     }
 
-    static criarByte(valor, pos, segmento){
+    criarByte(pos, segmento){
         const celula = document.createElement("span");
         celula.className = "byte campo-" + segmento.campo;
-        if ((segmento.campo === "nome" || segmento.campo === "categoria") && pos < segmento.inicio + 2){
+        if (Visualizacao.ehPrefixo(segmento, pos)){
             celula.classList.add("prefixo");
         }
         celula.dataset.pos = pos;
-        celula.textContent = Visualizacao.hex(valor);
+        celula.textContent = Visualizacao.formatarByte(this.bytes[pos], this.formato);
+        this.celulas[pos] = celula;
         return celula;
     }
 
-    criarLinha(linha, bytes){
+    criarLinha(linha){
         const item = document.createElement("li");
         const rotulo = document.createElement("span");
         const titulo = document.createElement("strong");
@@ -107,6 +268,7 @@ class Visualizacao{
         const textos = Visualizacao.rotular(linha);
         item.className = "linha-arquivo " + Visualizacao.classeDaLinha(linha);
         item.dataset.inicio = linha.inicio;
+        item.tabIndex = -1;
         rotulo.className = "rotulo-linha";
         rotulo.setAttribute("aria-hidden", "true");
         titulo.textContent = textos.titulo;
@@ -118,7 +280,7 @@ class Visualizacao{
         celulas.setAttribute("aria-hidden", "true");
         for (const segmento of linha.segmentos){
             for (let pos = segmento.inicio; pos < segmento.fim; pos++){
-                celulas.append(Visualizacao.criarByte(bytes[pos], pos, segmento));
+                celulas.append(this.criarByte(pos, segmento));
             }
         }
         item.append(rotulo, descricao, celulas);
@@ -127,6 +289,121 @@ class Visualizacao{
 
     desenhar(arquivo){
         const linhas = Visualizacao.mapear(arquivo);
-        this.grade.replaceChildren(...linhas.map((linha) => this.criarLinha(linha, arquivo.bytes)));
+        this.bytes = arquivo.bytes;
+        this.linhas = linhas.map(Visualizacao.limites);
+        this.celulas = [];
+        this.grade.replaceChildren(...linhas.map((linha) => this.criarLinha(linha)));
+        if (this.selecionado !== null && this.selecionado >= this.bytes.length){
+            this.selecionado = null;
+        }
+        this.marcarLinhaAtiva(this.selecionado === null ? 0 : this.selecionado);
+        this.mostrar(this.selecionado);
+    }
+
+    indiceDaLinha(pos){
+        return pos === null ? -1 : this.linhas.findIndex((linha) => pos >= linha.inicio && pos < linha.fim);
+    }
+
+    marcarLinhaAtiva(pos){
+        const ativa = this.indiceDaLinha(pos);
+        const itens = this.grade.children;
+        for (let i = 0; i < itens.length; i++){
+            itens[i].tabIndex = i === ativa ? 0 : -1;
+        }
+    }
+
+    mostrar(pos){
+        for (const celula of this.grade.querySelectorAll(".byte-atual, .campo-atual")){
+            celula.classList.remove("byte-atual", "campo-atual");
+        }
+        const detalhe = pos === null ? null : Visualizacao.detalharByte(this.linhas, this.bytes, pos);
+        if (detalhe === null){
+            this.detalhes.replaceChildren(Visualizacao.DICA);
+        }else{
+            const linha = this.linhas[this.indiceDaLinha(pos)];
+            const segmento = linha.segmentos.find((s) => pos >= s.inicio && pos < s.fim);
+            for (let i = segmento.inicio; i < segmento.fim; i++){
+                this.celulas[i].classList.add("campo-atual");
+            }
+            this.celulas[pos].classList.add("byte-atual");
+            this.escreverDetalhe(detalhe);
+        }
+    }
+
+    escreverDetalhe(detalhe){
+        const titulo = document.createElement("h3");
+        const lista = document.createElement("dl");
+        titulo.textContent = detalhe.titulo;
+        for (const [nome, valor] of detalhe.itens){
+            const item = document.createElement("div");
+            const termo = document.createElement("dt");
+            const descricao = document.createElement("dd");
+            termo.textContent = nome;
+            descricao.textContent = valor;
+            item.append(termo, descricao);
+            lista.append(item);
+        }
+        this.detalhes.replaceChildren(titulo, lista);
+    }
+
+    selecionar(pos, focar){
+        this.selecionado = pos;
+        this.marcarLinhaAtiva(pos);
+        this.mostrar(pos);
+        if (focar){
+            this.grade.children[this.indiceDaLinha(pos)].focus();
+        }
+    }
+
+    apontar(evento){
+        const celula = evento.target.closest(".byte");
+        if (celula !== null){
+            this.mostrar(Number(celula.dataset.pos));
+        }
+    }
+
+    clicar(evento){
+        const celula = evento.target.closest(".byte");
+        if (celula !== null){
+            this.selecionar(Number(celula.dataset.pos), true);
+        }
+    }
+
+    focar(evento){
+        const item = evento.target.closest(".linha-arquivo");
+        if (item !== null && this.indiceDaLinha(this.selecionado) !== Array.prototype.indexOf.call(this.grade.children, item)){
+            this.selecionar(Number(item.dataset.inicio), false);
+        }
+    }
+
+    navegar(evento){
+        const atual = this.selecionado === null ? 0 : this.selecionado;
+        const linha = this.indiceDaLinha(atual);
+        let destino = null;
+        if (evento.key === "ArrowRight" && atual + 1 < this.bytes.length){
+            destino = atual + 1;
+        }else if (evento.key === "ArrowLeft" && atual > 0){
+            destino = atual - 1;
+        }else if (evento.key === "ArrowDown" && linha + 1 < this.linhas.length){
+            destino = this.linhas[linha + 1].inicio;
+        }else if (evento.key === "ArrowUp" && linha > 0){
+            destino = this.linhas[linha - 1].inicio;
+        }else if (evento.key === "Home"){
+            destino = this.linhas[linha].inicio;
+        }else if (evento.key === "End"){
+            destino = this.linhas[linha].fim - 1;
+        }
+        if (destino !== null){
+            evento.preventDefault();
+            this.selecionar(destino, true);
+        }
+    }
+
+    trocarFormato(formato){
+        this.formato = formato;
+        this.grade.classList.toggle("grade-decimal", formato === "decimal");
+        for (let pos = 0; pos < this.celulas.length; pos++){
+            this.celulas[pos].textContent = Visualizacao.formatarByte(this.bytes[pos], formato);
+        }
     }
 }

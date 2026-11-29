@@ -1,5 +1,5 @@
 const arquivo = new Arquivo("aeds3-tp4-produtos.db");
-const visualizacao = new Visualizacao(document.getElementById("grade"));
+const visualizacao = new Visualizacao(document.getElementById("grade"), document.getElementById("detalhes-byte"));
 const formatoPreco = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const ABAS = ["incluir", "buscar", "alterar", "excluir"];
 const CAMPOS = ["nome", "categoria", "preco", "estoque"];
@@ -397,6 +397,11 @@ function iniciar(){
     elemento("corpo-tabela").addEventListener("click", acaoDeProduto);
     elemento("resultado-busca").addEventListener("click", acaoDeProduto);
     elemento("cartoes-produtos").addEventListener("click", acaoDeProduto);
+    for (const opcao of document.querySelectorAll("input[name='formato']")){
+        opcao.addEventListener("change", function(){
+            visualizacao.trocarFormato(opcao.value);
+        });
+    }
     atualizarTela();
 }
 

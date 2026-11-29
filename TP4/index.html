@@ -119,7 +119,14 @@
         <section class="painel painel-arquivo" aria-labelledby="titulo-arquivo">
             <h2 id="titulo-arquivo">Arquivo em bytes</h2>
             <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros. Cada linha da grade é um registro, e cada cor é um campo.</p>
-            <p id="resumo-arquivo" class="resumo-arquivo"></p>
+            <div class="barra-arquivo">
+                <p id="resumo-arquivo" class="resumo-arquivo"></p>
+                <fieldset class="alternador">
+                    <legend class="visualmente-oculto">Mostrar os bytes em</legend>
+                    <label><input type="radio" name="formato" value="hex" checked><span>Hexadecimal</span></label>
+                    <label><input type="radio" name="formato" value="decimal"><span>Decimal com sinal</span></label>
+                </fieldset>
+            </div>
             <ul class="legenda" aria-label="Legenda das cores da grade">
                 <li><span class="amostra campo-cabecalho" aria-hidden="true"></span>Cabeçalho</li>
                 <li><span class="amostra campo-lapide" aria-hidden="true"></span>Lápide</li>
@@ -135,6 +142,7 @@
                 <li><span class="amostra amostra-excluida" aria-hidden="true"></span>Registro excluído</li>
             </ul>
             <ol id="grade" class="grade" aria-label="Registros do arquivo, na ordem em que estão gravados"></ol>
+            <div id="detalhes-byte" class="detalhes" aria-live="polite"></div>
         </section>
 
         <section class="painel painel-produtos" aria-labelledby="titulo-produtos">
