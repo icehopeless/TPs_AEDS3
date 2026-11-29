@@ -234,15 +234,31 @@ class Arquivo{
         return resp;
     }
 
+    buscar(termo){
+        const texto = termo.trim();
+        return this.procurar(texto, /^\d+$/.test(texto) ? Number(texto) : null);
+    }
+
     buscarPorNome(trecho){
+        return this.procurar(trecho, null);
+    }
+
+    procurar(trecho, id){
         this.comecarOperacao();
         const procurado = Arquivo.normalizar(trecho);
         const resp = [];
-        this.registrar("Percorreu o arquivo inteiro comparando cada nome com “" + trecho + "”, sem diferenciar maiúsculas nem acentos.");
+        if (id === null){
+            this.registrar("Percorreu o arquivo inteiro comparando cada nome com “" + trecho + "”, sem diferenciar maiúsculas nem acentos.");
+        }else{
+            this.registrar("Percorreu o arquivo inteiro procurando o ID " + id + " e os nomes que contêm “" + trecho + "”.");
+        }
         for (const registro of this.percorrer()){
             const fim = registro.posicao + Arquivo.BYTES_LAPIDE_E_TAMANHO + registro.tamanho;
             if (registro.produto === null){
                 this.registrar("Posição " + registro.posicao + ": registro excluído, pulou.", registro.posicao, fim);
+            }else if (registro.produto.id === id){
+                this.registrar("Posição " + registro.posicao + ": ID " + id + ", é o ID procurado.", registro.posicao, fim);
+                resp.unshift(registro.produto);
             }else if (procurado !== "" && Arquivo.normalizar(registro.produto.nome).includes(procurado)){
                 this.registrar("Posição " + registro.posicao + ": “" + registro.produto.nome + "” combina com “" + trecho + "”.", registro.posicao, fim);
                 resp.push(registro.produto);
@@ -250,10 +266,12 @@ class Arquivo{
                 this.registrar("Posição " + registro.posicao + ": “" + registro.produto.nome + "” não combina.", registro.posicao, fim);
             }
         }
-        if (resp.length === 0){
+        if (resp.length > 0){
+            this.registrar(resp.length === 1 ? "1 produto combinou." : resp.length + " produtos combinaram.");
+        }else if (id === null){
             this.registrar("Nenhum nome combinou.");
         }else{
-            this.registrar(resp.length === 1 ? "1 produto combinou." : resp.length + " produtos combinaram.");
+            this.registrar("Não achou o ID " + id + " nem nome que contenha “" + trecho + "”.");
         }
         return resp;
     }

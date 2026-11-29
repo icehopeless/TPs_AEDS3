@@ -169,7 +169,7 @@ function atualizarTabela(produtos){
         linha.append(
             criarCelula(String(produto.id), "numero"),
             nome,
-            criarCelula(produto.categoria),
+            criarCelula(produto.categoria, "texto-longo"),
             criarCelula(formatoPreco.format(produto.preco), "numero"),
             criarCelula(String(produto.estoque), "numero"),
             criarCelula(produto.dataCadastro),
@@ -394,13 +394,7 @@ function buscar(evento){
         mostrarMensagem("Digite um ID ou parte do nome para buscar.", "erro");
         elemento("buscar-termo").focus();
     }else{
-        let encontrados = [];
-        if (/^\d+$/.test(termo)){
-            const produto = arquivo.read(Number(termo));
-            encontrados = produto === null ? [] : [produto];
-        }else{
-            encontrados = arquivo.buscarPorNome(termo);
-        }
+        const encontrados = arquivo.buscar(termo);
         for (const produto of encontrados){
             resultado.append(criarCartao(produto, true));
         }
