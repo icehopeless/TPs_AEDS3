@@ -5,6 +5,8 @@ const ABAS = ["incluir", "buscar", "alterar", "excluir"];
 const CAMPOS = ["nome", "categoria", "preco", "estoque"];
 const CATEGORIAS_SUGERIDAS = ["Papelaria", "Mercearia", "Padaria", "Limpeza", "Eletrônicos"];
 const ICONES = { sucesso: "✔ ", erro: "✖ ", aviso: "ℹ " };
+const ATRASO_PASSO = 550;
+const animacao = { temporizador: null, pendentes: [] };
 
 function elemento(id){
     return document.getElementById(id);
@@ -174,24 +176,95 @@ function atualizarArquivo(){
     elemento("resumo-arquivo").textContent = arquivo.bytes.length + " bytes · último ID usado: " + ByteStream.readInt(arquivo.bytes, 0);
 }
 
+function criarItemPasso(passo){
+    const item = document.createElement("li");
+    item.textContent = passo.texto;
+    if (passo.inicio !== null){
+        item.className = "passo-com-bytes";
+        item.tabIndex = 0;
+        item.dataset.inicio = passo.inicio;
+        item.dataset.fim = passo.fim;
+    }
+    return item;
+}
+
+function revelarProximoPasso(){
+    const lista = elemento("lista-passos");
+    for (const item of lista.querySelectorAll(".passo-atual")){
+        item.classList.remove("passo-atual");
+    }
+    if (animacao.pendentes.length > 0){
+        const item = animacao.pendentes.shift();
+        item.classList.add("passo-atual");
+        lista.append(item);
+        if (item.dataset.inicio !== undefined){
+            visualizacao.destacarIntervalo(Number(item.dataset.inicio), Number(item.dataset.fim));
+        }else{
+            visualizacao.limparIntervalo();
+        }
+        animacao.temporizador = setTimeout(revelarProximoPasso, ATRASO_PASSO);
+    }else{
+        animacao.temporizador = null;
+        visualizacao.limparIntervalo();
+        visualizacao.marcarAlterados(arquivo.alterados);
+        if (document.activeElement === elemento("pular-animacao")){
+            elemento("animar-passos").focus();
+        }
+        elemento("pular-animacao").hidden = true;
+    }
+}
+
+function pularAnimacao(){
+    if (animacao.temporizador !== null){
+        clearTimeout(animacao.temporizador);
+        elemento("lista-passos").append(...animacao.pendentes);
+        animacao.pendentes = [];
+        revelarProximoPasso();
+    }
+}
+
 function mostrarPassos(operacao){
     const lista = elemento("lista-passos");
     const titulo = elemento("operacao-passos");
-    lista.replaceChildren();
-    for (const passo of arquivo.passos){
-        const item = document.createElement("li");
-        item.textContent = passo.texto;
-        if (passo.inicio !== null){
-            item.className = "passo-com-bytes";
-            item.tabIndex = 0;
-            item.dataset.inicio = passo.inicio;
-            item.dataset.fim = passo.fim;
-        }
-        lista.append(item);
-    }
+    const itens = arquivo.passos.map(criarItemPasso);
+    pularAnimacao();
     titulo.textContent = "Última operação: " + operacao;
     titulo.hidden = false;
-    visualizacao.marcarAlterados(arquivo.alterados);
+    if (elemento("animar-passos").checked && itens.length > 1){
+        lista.replaceChildren();
+        visualizacao.marcarAlterados([]);
+        animacao.pendentes = itens;
+        elemento("pular-animacao").hidden = false;
+        revelarProximoPasso();
+    }else{
+        lista.replaceChildren(...itens);
+        visualizacao.marcarAlterados(arquivo.alterados);
+    }
+}
+
+function compactar(){
+    const antes = arquivo.bytes.length;
+    arquivo.reorganizar();
+    atualizarTela();
+    mostrarPassos("compactar o arquivo");
+    if (arquivo.bytes.length === antes){
+        mostrarMensagem("Não havia nada para compactar: o arquivo continua com " + antes + " bytes, sem registros excluídos nem sobras.", "aviso");
+    }else{
+        mostrarMensagem("Arquivo compactado: passou de " + antes + " para " + arquivo.bytes.length + " bytes.", "sucesso");
+    }
+}
+
+function baixar(){
+    const endereco = URL.createObjectURL(new Blob([arquivo.bytes], { type: "application/octet-stream" }));
+    const link = document.createElement("a");
+    link.href = endereco;
+    link.download = "produtos.db";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(function(){
+        URL.revokeObjectURL(endereco);
+    }, 1000);
 }
 
 function destacarPasso(evento){
@@ -430,6 +503,12 @@ function iniciar(){
     elemento("corpo-tabela").addEventListener("click", acaoDeProduto);
     elemento("resultado-busca").addEventListener("click", acaoDeProduto);
     elemento("cartoes-produtos").addEventListener("click", acaoDeProduto);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+        elemento("animar-passos").checked = false;
+    }
+    elemento("pular-animacao").addEventListener("click", pularAnimacao);
+    elemento("compactar").addEventListener("click", compactar);
+    elemento("baixar").addEventListener("click", baixar);
     elemento("lista-passos").addEventListener("mouseover", destacarPasso);
     elemento("lista-passos").addEventListener("focusin", destacarPasso);
     elemento("lista-passos").addEventListener("mouseleave", function(){

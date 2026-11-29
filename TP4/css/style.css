@@ -342,6 +342,13 @@ input[aria-invalid="true"]{
     gap: var(--espaco-2) var(--espaco-4);
 }
 
+.acoes-arquivo{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+}
+
 .alternador{
     display: inline-flex;
     margin: 0;
@@ -392,7 +399,6 @@ input[aria-invalid="true"]{
     position: sticky;
     bottom: 0;
     z-index: 2;
-    min-height: 9.5rem;
     padding: var(--espaco-3);
     font-size: 0.875rem;
     color: var(--cor-texto-suave);
@@ -653,6 +659,36 @@ input[aria-invalid="true"]{
 .tabela-produtos .acoes{
     flex-wrap: nowrap;
     justify-content: flex-end;
+}
+
+.opcoes-passos{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+}
+
+.opcao{
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.opcao input{
+    width: 1.125rem;
+    height: 1.125rem;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--cor-primaria);
+}
+
+.lista-passos .passo-atual{
+    font-weight: 600;
+    background: #e6edfc;
 }
 
 .operacao-passos{

@@ -120,6 +120,10 @@
             <section class="painel painel-passos" aria-labelledby="titulo-passos">
                 <h2 id="titulo-passos">Passo a passo</h2>
                 <p class="descricao">O que a última operação fez no vetor de bytes. Passe o mouse num passo, ou chegue nele com o Tab, para ver os bytes dele na grade.</p>
+                <div class="opcoes-passos">
+                    <label class="opcao"><input type="checkbox" id="animar-passos" checked>Mostrar um passo de cada vez</label>
+                    <button type="button" class="botao botao-pequeno" id="pular-animacao" hidden>Mostrar todos</button>
+                </div>
                 <p id="operacao-passos" class="operacao-passos" hidden></p>
                 <ol id="lista-passos" class="lista-passos">
                     <li class="passo-vazio">Faça uma operação para ver aqui o que ela fez no arquivo.</li>
@@ -133,11 +137,15 @@
                 <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros. Cada linha da grade é um registro, e cada cor é um campo.</p>
                 <div class="barra-arquivo">
                     <p id="resumo-arquivo" class="resumo-arquivo"></p>
-                    <fieldset class="alternador">
-                        <legend class="visualmente-oculto">Mostrar os bytes em</legend>
-                        <label><input type="radio" name="formato" value="hex" checked><span>Hexadecimal</span></label>
-                        <label><input type="radio" name="formato" value="decimal"><span>Decimal com sinal</span></label>
-                    </fieldset>
+                    <div class="acoes-arquivo">
+                        <fieldset class="alternador">
+                            <legend class="visualmente-oculto">Mostrar os bytes em</legend>
+                            <label><input type="radio" name="formato" value="hex" checked><span>Hexadecimal</span></label>
+                            <label><input type="radio" name="formato" value="decimal"><span>Decimal com sinal</span></label>
+                        </fieldset>
+                        <button type="button" class="botao botao-pequeno" id="compactar">Compactar arquivo</button>
+                        <button type="button" class="botao botao-pequeno" id="baixar">Baixar .db</button>
+                    </div>
                 </div>
                 <ul class="legenda" aria-label="Legenda das cores da grade">
                     <li><span class="amostra campo-cabecalho" aria-hidden="true"></span>Cabeçalho</li>

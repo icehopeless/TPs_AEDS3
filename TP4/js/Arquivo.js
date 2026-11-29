@@ -141,21 +141,22 @@ class Arquivo{
     localizar(id){
         let resp = null;
         let pos = Arquivo.TAMANHO_CABECALHO;
-        let olhados = 0;
+        this.registrar("Procurou o ID " + id + " lendo os registros um por um, a partir da posição " + Arquivo.TAMANHO_CABECALHO + ".");
         while (resp === null && pos < this.bytes.length){
             const registro = this.lerRegistro(pos);
-            olhados++;
-            if (registro.produto !== null && registro.produto.id === id){
+            const fim = pos + Arquivo.BYTES_LAPIDE_E_TAMANHO + registro.tamanho;
+            if (registro.produto === null){
+                this.registrar("Posição " + pos + ": lápide '*', registro excluído. Pulou " + (fim - pos) + " bytes.", pos, fim);
+            }else if (registro.produto.id === id){
+                this.registrar("Posição " + pos + ": lápide ' ', ID " + id + ". Achou o registro procurado.", pos, fim);
                 resp = registro;
+            }else{
+                this.registrar("Posição " + pos + ": lápide ' ', ID " + registro.produto.id + ". Não é o ID procurado (" + id + "), pulou para a posição " + fim + ".", pos, fim);
             }
-            pos += Arquivo.BYTES_LAPIDE_E_TAMANHO + registro.tamanho;
+            pos = fim;
         }
-        if (resp !== null){
-            this.registrar("Percorreu o arquivo a partir da posição " + Arquivo.TAMANHO_CABECALHO + " e achou o ID " + id + " na posição " + resp.posicao + ", depois de olhar " + Arquivo.plural(olhados, "registro", "registros") + ".", resp.posicao, resp.posicao + Arquivo.BYTES_LAPIDE_E_TAMANHO + resp.tamanho);
-        }else if (olhados === 0){
-            this.registrar("O arquivo não tem nenhum registro, então não achou o ID " + id + ".");
-        }else{
-            this.registrar("Percorreu o arquivo, olhou " + (olhados === 1 ? "o único registro" : "os " + olhados + " registros") + " e não achou o ID " + id + ".");
+        if (resp === null){
+            this.registrar(pos === Arquivo.TAMANHO_CABECALHO ? "O arquivo não tem nenhum registro, então não achou o ID " + id + "." : "Chegou ao fim do arquivo sem achar o ID " + id + ".");
         }
         return resp;
     }
@@ -236,15 +237,57 @@ class Arquivo{
     buscarPorNome(trecho){
         this.comecarOperacao();
         const procurado = Arquivo.normalizar(trecho);
-        const validos = this.readAll();
-        const resp = validos.filter((produto) => procurado !== "" && Arquivo.normalizar(produto.nome).includes(procurado));
-        this.registrar("Percorreu o arquivo inteiro, leu " + Arquivo.plural(validos.length, "registro válido", "registros válidos") + " e comparou cada nome com “" + trecho + "”, sem diferenciar maiúsculas nem acentos.");
+        const resp = [];
+        this.registrar("Percorreu o arquivo inteiro comparando cada nome com “" + trecho + "”, sem diferenciar maiúsculas nem acentos.");
+        for (const registro of this.percorrer()){
+            const fim = registro.posicao + Arquivo.BYTES_LAPIDE_E_TAMANHO + registro.tamanho;
+            if (registro.produto === null){
+                this.registrar("Posição " + registro.posicao + ": registro excluído, pulou.", registro.posicao, fim);
+            }else if (procurado !== "" && Arquivo.normalizar(registro.produto.nome).includes(procurado)){
+                this.registrar("Posição " + registro.posicao + ": “" + registro.produto.nome + "” combina com “" + trecho + "”.", registro.posicao, fim);
+                resp.push(registro.produto);
+            }else{
+                this.registrar("Posição " + registro.posicao + ": “" + registro.produto.nome + "” não combina.", registro.posicao, fim);
+            }
+        }
         if (resp.length === 0){
             this.registrar("Nenhum nome combinou.");
         }else{
             this.registrar(resp.length === 1 ? "1 produto combinou." : resp.length + " produtos combinaram.");
         }
         return resp;
+    }
+
+    reorganizar(){
+        this.comecarOperacao();
+        const antes = this.bytes.length;
+        const ultimoId = ByteStream.readInt(this.bytes, 0);
+        const registros = this.percorrer();
+        let copiados = 0;
+        let excluidos = 0;
+        let sobras = 0;
+        this.bytes = new Int8Array(Arquivo.TAMANHO_CABECALHO);
+        this.bytes.set(ByteStream.writeInt(ultimoId), 0);
+        this.marcarAlterado(0, Arquivo.TAMANHO_CABECALHO);
+        this.registrar("Criou um vetor novo e copiou o cabeçalho: último ID usado = " + ultimoId + ".", 0, Arquivo.TAMANHO_CABECALHO);
+        for (const registro of registros){
+            if (registro.produto === null){
+                excluidos++;
+            }else{
+                const dados = registro.produto.toByteArray();
+                const pos = this.acrescentar(dados);
+                sobras += registro.tamanho - dados.length;
+                copiados++;
+                this.registrar("Copiou o produto " + registro.produto.id + " da posição " + registro.posicao + " para a posição " + pos + ", com " + dados.length + " bytes de dados.", pos, this.bytes.length);
+            }
+        }
+        this.registrar("Copiou " + Arquivo.plural(copiados, "registro válido", "registros válidos") + " e deixou de fora " + Arquivo.plural(excluidos, "registro excluído", "registros excluídos") + " e " + Arquivo.plural(sobras, "byte de sobra", "bytes de sobra") + ".");
+        if (this.bytes.length === antes){
+            this.registrar("O arquivo continuou com " + antes + " bytes, porque não havia registro excluído nem sobra para tirar.");
+        }else{
+            this.registrar("O arquivo passou de " + antes + " para " + this.bytes.length + " bytes.");
+        }
+        this.salvar();
     }
 
     percorrer(){
