@@ -1,4 +1,5 @@
 const arquivo = new Arquivo("aeds3-tp4-produtos.db");
+const visualizacao = new Visualizacao(document.getElementById("grade"));
 const formatoPreco = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const ABAS = ["incluir", "buscar", "alterar", "excluir"];
 const CAMPOS = ["nome", "categoria", "preco", "estoque"];
@@ -7,10 +8,6 @@ const ICONES = { sucesso: "✔ ", erro: "✖ ", aviso: "ℹ " };
 
 function elemento(id){
     return document.getElementById(id);
-}
-
-function hexDoByte(valor){
-    return (valor & 0xFF).toString(16).toUpperCase().padStart(2, "0");
 }
 
 function arredondarPreco(valor){
@@ -172,13 +169,8 @@ function atualizarCategorias(produtos){
     }
 }
 
-function atualizarBytes(){
-    const linhas = [];
-    for (let inicio = 0; inicio < arquivo.bytes.length; inicio += 16){
-        const pedaco = Array.from(arquivo.bytes.slice(inicio, inicio + 16), hexDoByte);
-        linhas.push(inicio.toString(16).toUpperCase().padStart(4, "0") + "  " + pedaco.join(" "));
-    }
-    elemento("bytes-brutos").textContent = linhas.join("\n");
+function atualizarArquivo(){
+    visualizacao.desenhar(arquivo);
     elemento("resumo-arquivo").textContent = arquivo.bytes.length + " bytes · último ID usado: " + ByteStream.readInt(arquivo.bytes, 0);
 }
 
@@ -186,7 +178,7 @@ function atualizarTela(){
     const produtos = arquivo.readAll();
     atualizarTabela(produtos);
     atualizarCategorias(produtos);
-    atualizarBytes();
+    atualizarArquivo();
     elemento("resultado-busca").replaceChildren();
 }
 

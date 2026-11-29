@@ -54,4 +54,24 @@ class Produto{
         const data = ByteStream.readDate(ba, pos);
         this.dataCadastro = Produto.formatarData(data.getUTCDate(), data.getUTCMonth() + 1, data.getUTCFullYear());
     }
+
+    static mapearCampos(ba){
+        const campos = [];
+        let pos = 0;
+        campos.push({ campo: "id", inicio: pos, fim: pos + 4, valor: ByteStream.readInt(ba, pos) });
+        pos += 4;
+        const fimNome = pos + 2 + ByteStream.readShort(ba, pos);
+        campos.push({ campo: "nome", inicio: pos, fim: fimNome, valor: ByteStream.readString(ba, pos) });
+        pos = fimNome;
+        const fimCategoria = pos + 2 + ByteStream.readShort(ba, pos);
+        campos.push({ campo: "categoria", inicio: pos, fim: fimCategoria, valor: ByteStream.readString(ba, pos) });
+        pos = fimCategoria;
+        campos.push({ campo: "preco", inicio: pos, fim: pos + 4, valor: ByteStream.readFloat(ba, pos) });
+        pos += 4;
+        campos.push({ campo: "estoque", inicio: pos, fim: pos + 4, valor: ByteStream.readInt(ba, pos) });
+        pos += 4;
+        const data = ByteStream.readDate(ba, pos);
+        campos.push({ campo: "data", inicio: pos, fim: pos + 4, valor: Produto.formatarData(data.getUTCDate(), data.getUTCMonth() + 1, data.getUTCFullYear()) });
+        return campos;
+    }
 }

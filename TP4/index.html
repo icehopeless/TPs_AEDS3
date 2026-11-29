@@ -118,9 +118,23 @@
 
         <section class="painel painel-arquivo" aria-labelledby="titulo-arquivo">
             <h2 id="titulo-arquivo">Arquivo em bytes</h2>
-            <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros.</p>
+            <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros. Cada linha da grade é um registro, e cada cor é um campo.</p>
             <p id="resumo-arquivo" class="resumo-arquivo"></p>
-            <pre id="bytes-brutos" class="bytes-brutos" tabindex="0" aria-label="Conteúdo do arquivo em hexadecimal, 16 bytes por linha"></pre>
+            <ul class="legenda" aria-label="Legenda das cores da grade">
+                <li><span class="amostra campo-cabecalho" aria-hidden="true"></span>Cabeçalho</li>
+                <li><span class="amostra campo-lapide" aria-hidden="true"></span>Lápide</li>
+                <li><span class="amostra campo-tamanho" aria-hidden="true"></span>Tamanho do registro</li>
+                <li><span class="amostra campo-id" aria-hidden="true"></span>ID</li>
+                <li><span class="amostra campo-nome" aria-hidden="true"></span>Nome</li>
+                <li><span class="amostra campo-categoria" aria-hidden="true"></span>Categoria</li>
+                <li><span class="amostra campo-preco" aria-hidden="true"></span>Preço</li>
+                <li><span class="amostra campo-estoque" aria-hidden="true"></span>Estoque</li>
+                <li><span class="amostra campo-data" aria-hidden="true"></span>Data de cadastro</li>
+                <li><span class="amostra campo-sobra" aria-hidden="true"></span>Sobra</li>
+                <li><span class="amostra amostra-prefixo" aria-hidden="true"></span>Tamanho do texto</li>
+                <li><span class="amostra amostra-excluida" aria-hidden="true"></span>Registro excluído</li>
+            </ul>
+            <ol id="grade" class="grade" aria-label="Registros do arquivo, na ordem em que estão gravados"></ol>
         </section>
 
         <section class="painel painel-produtos" aria-labelledby="titulo-produtos">
@@ -155,6 +169,7 @@
     <script src="js/Produto.js"></script>
     <script src="js/Arquivo.js"></script>
     <script src="js/Validacao.js"></script>
+    <script src="js/Visualizacao.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

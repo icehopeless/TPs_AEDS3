@@ -173,4 +173,15 @@ class Arquivo{
         const procurado = Arquivo.normalizar(trecho);
         return this.readAll().filter((produto) => procurado !== "" && Arquivo.normalizar(produto.nome).includes(procurado));
     }
+
+    percorrer(){
+        const resp = [];
+        let pos = Arquivo.TAMANHO_CABECALHO;
+        while (pos < this.bytes.length){
+            const registro = this.lerRegistro(pos);
+            resp.push(registro);
+            pos += Arquivo.BYTES_LAPIDE_E_TAMANHO + registro.tamanho;
+        }
+        return resp;
+    }
 }
