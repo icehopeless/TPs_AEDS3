@@ -292,7 +292,6 @@ Sugestão de roteiro para a demonstração:
 
 - **O relatório do trabalho foi entregue no APC?** 
 
-  Justificativa, se necessário: ______________________________________________________________________
 
 - **O trabalho está completo e funcionando sem erros de execução?** <br>
 
