@@ -399,6 +399,30 @@ class Visualizacao{
         }
     }
 
+    marcarAlterados(intervalos){
+        for (const celula of this.grade.querySelectorAll(".alterado")){
+            celula.classList.remove("alterado");
+        }
+        for (const [inicio, fim] of intervalos){
+            for (let pos = inicio; pos < Math.min(fim, this.celulas.length); pos++){
+                this.celulas[pos].classList.add("alterado");
+            }
+        }
+    }
+
+    destacarIntervalo(inicio, fim){
+        this.limparIntervalo();
+        for (let pos = inicio; pos < Math.min(fim, this.celulas.length); pos++){
+            this.celulas[pos].classList.add("no-passo");
+        }
+    }
+
+    limparIntervalo(){
+        for (const celula of this.grade.querySelectorAll(".no-passo")){
+            celula.classList.remove("no-passo");
+        }
+    }
+
     trocarFormato(formato){
         this.formato = formato;
         this.grade.classList.toggle("grade-decimal", formato === "decimal");

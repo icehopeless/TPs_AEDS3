@@ -174,6 +174,33 @@ function atualizarArquivo(){
     elemento("resumo-arquivo").textContent = arquivo.bytes.length + " bytes · último ID usado: " + ByteStream.readInt(arquivo.bytes, 0);
 }
 
+function mostrarPassos(operacao){
+    const lista = elemento("lista-passos");
+    const titulo = elemento("operacao-passos");
+    lista.replaceChildren();
+    for (const passo of arquivo.passos){
+        const item = document.createElement("li");
+        item.textContent = passo.texto;
+        if (passo.inicio !== null){
+            item.className = "passo-com-bytes";
+            item.tabIndex = 0;
+            item.dataset.inicio = passo.inicio;
+            item.dataset.fim = passo.fim;
+        }
+        lista.append(item);
+    }
+    titulo.textContent = "Última operação: " + operacao;
+    titulo.hidden = false;
+    visualizacao.marcarAlterados(arquivo.alterados);
+}
+
+function destacarPasso(evento){
+    const item = evento.target.closest("li[data-inicio]");
+    if (item !== null){
+        visualizacao.destacarIntervalo(Number(item.dataset.inicio), Number(item.dataset.fim));
+    }
+}
+
 function atualizarTela(){
     const produtos = arquivo.readAll();
     atualizarTabela(produtos);
@@ -223,6 +250,7 @@ function incluir(evento){
         const id = arquivo.create(new Produto(dados.nome, dados.categoria, arredondarPreco(dados.preco), dados.estoque));
         evento.currentTarget.reset();
         atualizarTela();
+        mostrarPassos("incluir o produto “" + dados.nome + "”");
         mostrarMensagem("Produto “" + dados.nome + "” incluído com o ID " + id + ".", "sucesso");
         elemento("incluir-nome").focus();
     }
@@ -247,6 +275,7 @@ function buscar(evento){
         for (const produto of encontrados){
             resultado.append(criarCartao(produto, true));
         }
+        mostrarPassos("buscar “" + termo + "”");
         if (encontrados.length === 0){
             mostrarMensagem("Nenhum produto encontrado para “" + termo + "”.", "aviso");
         }else{
@@ -259,6 +288,7 @@ function carregarParaAlterar(id){
     const produto = arquivo.read(id);
     const formulario = elemento("form-alterar");
     marcarErro("alterar", null);
+    mostrarPassos("ler o produto " + id + " para alterar");
     if (produto === null){
         formulario.hidden = true;
         mostrarMensagem("Não há produto com o ID " + id + " no arquivo.", "erro");
@@ -301,6 +331,7 @@ function alterar(evento){
             arquivo.update(produto);
             fecharAlteracao();
             atualizarTela();
+            mostrarPassos("alterar o produto " + produto.id);
             if (arquivo.bytes.length > tamanhoAntes){
                 mostrarMensagem("Produto " + produto.id + " alterado. O registro novo não coube no lugar do antigo e foi gravado no fim do arquivo.", "sucesso");
             }else{
@@ -313,6 +344,7 @@ function alterar(evento){
 function carregarParaExcluir(id){
     const produto = arquivo.read(id);
     const confirmacao = elemento("confirmar-exclusao");
+    mostrarPassos("ler o produto " + id + " para excluir");
     if (produto === null){
         confirmacao.hidden = true;
         mostrarMensagem("Não há produto com o ID " + id + " no arquivo.", "erro");
@@ -338,6 +370,7 @@ function excluir(){
     const excluiu = arquivo.delete(id);
     fecharExclusao();
     atualizarTela();
+    mostrarPassos("excluir o produto " + id);
     if (excluiu){
         mostrarMensagem("Produto " + id + " excluído. Só a lápide do registro mudou.", "sucesso");
     }else{
@@ -397,6 +430,14 @@ function iniciar(){
     elemento("corpo-tabela").addEventListener("click", acaoDeProduto);
     elemento("resultado-busca").addEventListener("click", acaoDeProduto);
     elemento("cartoes-produtos").addEventListener("click", acaoDeProduto);
+    elemento("lista-passos").addEventListener("mouseover", destacarPasso);
+    elemento("lista-passos").addEventListener("focusin", destacarPasso);
+    elemento("lista-passos").addEventListener("mouseleave", function(){
+        visualizacao.limparIntervalo();
+    });
+    elemento("lista-passos").addEventListener("focusout", function(){
+        visualizacao.limparIntervalo();
+    });
     for (const opcao of document.querySelectorAll("input[name='formato']")){
         opcao.addEventListener("change", function(){
             visualizacao.trocarFormato(opcao.value);

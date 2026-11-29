@@ -15,158 +15,172 @@
     </header>
 
     <main class="conteudo">
-        <section class="painel painel-operacoes" id="painel-operacoes" aria-labelledby="titulo-operacoes">
-            <h2 id="titulo-operacoes">Operações</h2>
-            <p class="descricao">Inclua, busque, altere ou exclua produtos. Cada operação lê e escreve direto no vetor de bytes.</p>
+        <div class="coluna">
+            <section class="painel painel-operacoes" id="painel-operacoes" aria-labelledby="titulo-operacoes">
+                <h2 id="titulo-operacoes">Operações</h2>
+                <p class="descricao">Inclua, busque, altere ou exclua produtos. Cada operação lê e escreve direto no vetor de bytes.</p>
 
-            <div class="abas" role="tablist" aria-label="Operação">
-                <button type="button" role="tab" id="aba-incluir" aria-controls="painel-incluir" aria-selected="true">Incluir</button>
-                <button type="button" role="tab" id="aba-buscar" aria-controls="painel-buscar" aria-selected="false" tabindex="-1">Buscar</button>
-                <button type="button" role="tab" id="aba-alterar" aria-controls="painel-alterar" aria-selected="false" tabindex="-1">Alterar</button>
-                <button type="button" role="tab" id="aba-excluir" aria-controls="painel-excluir" aria-selected="false" tabindex="-1">Excluir</button>
-            </div>
+                <div class="abas" role="tablist" aria-label="Operação">
+                    <button type="button" role="tab" id="aba-incluir" aria-controls="painel-incluir" aria-selected="true">Incluir</button>
+                    <button type="button" role="tab" id="aba-buscar" aria-controls="painel-buscar" aria-selected="false" tabindex="-1">Buscar</button>
+                    <button type="button" role="tab" id="aba-alterar" aria-controls="painel-alterar" aria-selected="false" tabindex="-1">Alterar</button>
+                    <button type="button" role="tab" id="aba-excluir" aria-controls="painel-excluir" aria-selected="false" tabindex="-1">Excluir</button>
+                </div>
 
-            <div class="aba-conteudo" role="tabpanel" id="painel-incluir" aria-labelledby="aba-incluir">
-                <form id="form-incluir" class="formulario" novalidate>
-                    <div class="campo">
-                        <label for="incluir-nome">Nome <span class="dica-campo">(até 60 caracteres)</span></label>
-                        <input id="incluir-nome" type="text" maxlength="60" autocomplete="off" required>
-                    </div>
-                    <div class="campo">
-                        <label for="incluir-categoria">Categoria <span class="dica-campo">(até 40 caracteres)</span></label>
-                        <input id="incluir-categoria" type="text" maxlength="40" list="categorias" autocomplete="off" required>
-                    </div>
-                    <div class="campos-lado">
+                <div class="aba-conteudo" role="tabpanel" id="painel-incluir" aria-labelledby="aba-incluir">
+                    <form id="form-incluir" class="formulario" novalidate>
                         <div class="campo">
-                            <label for="incluir-preco">Preço (R$)</label>
-                            <input id="incluir-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                            <label for="incluir-nome">Nome <span class="dica-campo">(até 60 caracteres)</span></label>
+                            <input id="incluir-nome" type="text" maxlength="60" autocomplete="off" required>
                         </div>
                         <div class="campo">
-                            <label for="incluir-estoque">Estoque</label>
-                            <input id="incluir-estoque" type="number" min="0" max="999999" step="1" inputmode="numeric" required>
+                            <label for="incluir-categoria">Categoria <span class="dica-campo">(até 40 caracteres)</span></label>
+                            <input id="incluir-categoria" type="text" maxlength="40" list="categorias" autocomplete="off" required>
                         </div>
-                    </div>
-                    <button type="submit" class="botao botao-primario">Incluir produto</button>
-                </form>
-            </div>
+                        <div class="campos-lado">
+                            <div class="campo">
+                                <label for="incluir-preco">Preço (R$)</label>
+                                <input id="incluir-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                            </div>
+                            <div class="campo">
+                                <label for="incluir-estoque">Estoque</label>
+                                <input id="incluir-estoque" type="number" min="0" max="999999" step="1" inputmode="numeric" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="botao botao-primario">Incluir produto</button>
+                    </form>
+                </div>
 
-            <div class="aba-conteudo" role="tabpanel" id="painel-buscar" aria-labelledby="aba-buscar" hidden>
-                <form id="form-buscar" class="formulario formulario-linha" novalidate>
-                    <div class="campo">
-                        <label for="buscar-termo">ID ou parte do nome</label>
-                        <input id="buscar-termo" type="search" autocomplete="off" required>
-                    </div>
-                    <button type="submit" class="botao botao-primario">Buscar</button>
-                </form>
-                <div id="resultado-busca" class="resultado"></div>
-            </div>
-
-            <div class="aba-conteudo" role="tabpanel" id="painel-alterar" aria-labelledby="aba-alterar" hidden>
-                <form id="form-localizar-alterar" class="formulario formulario-linha" novalidate>
-                    <div class="campo">
-                        <label for="alterar-id">ID do produto</label>
-                        <input id="alterar-id" type="number" min="1" step="1" inputmode="numeric" required>
-                    </div>
-                    <button type="submit" class="botao">Carregar</button>
-                </form>
-                <form id="form-alterar" class="formulario" novalidate hidden>
-                    <div class="campo">
-                        <label for="alterar-nome">Nome <span class="dica-campo">(até 60 caracteres)</span></label>
-                        <input id="alterar-nome" type="text" maxlength="60" autocomplete="off" required>
-                    </div>
-                    <div class="campo">
-                        <label for="alterar-categoria">Categoria <span class="dica-campo">(até 40 caracteres)</span></label>
-                        <input id="alterar-categoria" type="text" maxlength="40" list="categorias" autocomplete="off" required>
-                    </div>
-                    <div class="campos-lado">
+                <div class="aba-conteudo" role="tabpanel" id="painel-buscar" aria-labelledby="aba-buscar" hidden>
+                    <form id="form-buscar" class="formulario formulario-linha" novalidate>
                         <div class="campo">
-                            <label for="alterar-preco">Preço (R$)</label>
-                            <input id="alterar-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                            <label for="buscar-termo">ID ou parte do nome</label>
+                            <input id="buscar-termo" type="search" autocomplete="off" required>
+                        </div>
+                        <button type="submit" class="botao botao-primario">Buscar</button>
+                    </form>
+                    <div id="resultado-busca" class="resultado"></div>
+                </div>
+
+                <div class="aba-conteudo" role="tabpanel" id="painel-alterar" aria-labelledby="aba-alterar" hidden>
+                    <form id="form-localizar-alterar" class="formulario formulario-linha" novalidate>
+                        <div class="campo">
+                            <label for="alterar-id">ID do produto</label>
+                            <input id="alterar-id" type="number" min="1" step="1" inputmode="numeric" required>
+                        </div>
+                        <button type="submit" class="botao">Carregar</button>
+                    </form>
+                    <form id="form-alterar" class="formulario" novalidate hidden>
+                        <div class="campo">
+                            <label for="alterar-nome">Nome <span class="dica-campo">(até 60 caracteres)</span></label>
+                            <input id="alterar-nome" type="text" maxlength="60" autocomplete="off" required>
                         </div>
                         <div class="campo">
-                            <label for="alterar-estoque">Estoque</label>
-                            <input id="alterar-estoque" type="number" min="0" max="999999" step="1" inputmode="numeric" required>
+                            <label for="alterar-categoria">Categoria <span class="dica-campo">(até 40 caracteres)</span></label>
+                            <input id="alterar-categoria" type="text" maxlength="40" list="categorias" autocomplete="off" required>
                         </div>
-                    </div>
-                    <div class="acoes">
-                        <button type="submit" class="botao botao-primario">Salvar alterações</button>
-                        <button type="button" class="botao" id="cancelar-alteracao">Cancelar</button>
-                    </div>
-                </form>
-            </div>
+                        <div class="campos-lado">
+                            <div class="campo">
+                                <label for="alterar-preco">Preço (R$)</label>
+                                <input id="alterar-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                            </div>
+                            <div class="campo">
+                                <label for="alterar-estoque">Estoque</label>
+                                <input id="alterar-estoque" type="number" min="0" max="999999" step="1" inputmode="numeric" required>
+                            </div>
+                        </div>
+                        <div class="acoes">
+                            <button type="submit" class="botao botao-primario">Salvar alterações</button>
+                            <button type="button" class="botao" id="cancelar-alteracao">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
 
-            <div class="aba-conteudo" role="tabpanel" id="painel-excluir" aria-labelledby="aba-excluir" hidden>
-                <form id="form-localizar-excluir" class="formulario formulario-linha" novalidate>
-                    <div class="campo">
-                        <label for="excluir-id">ID do produto</label>
-                        <input id="excluir-id" type="number" min="1" step="1" inputmode="numeric" required>
-                    </div>
-                    <button type="submit" class="botao">Carregar</button>
-                </form>
-                <div id="confirmar-exclusao" class="formulario" hidden>
-                    <div id="resumo-exclusao"></div>
-                    <div class="acoes">
-                        <button type="button" class="botao botao-perigo" id="botao-excluir">Excluir produto</button>
-                        <button type="button" class="botao" id="cancelar-exclusao">Cancelar</button>
+                <div class="aba-conteudo" role="tabpanel" id="painel-excluir" aria-labelledby="aba-excluir" hidden>
+                    <form id="form-localizar-excluir" class="formulario formulario-linha" novalidate>
+                        <div class="campo">
+                            <label for="excluir-id">ID do produto</label>
+                            <input id="excluir-id" type="number" min="1" step="1" inputmode="numeric" required>
+                        </div>
+                        <button type="submit" class="botao">Carregar</button>
+                    </form>
+                    <div id="confirmar-exclusao" class="formulario" hidden>
+                        <div id="resumo-exclusao"></div>
+                        <div class="acoes">
+                            <button type="button" class="botao botao-perigo" id="botao-excluir">Excluir produto</button>
+                            <button type="button" class="botao" id="cancelar-exclusao">Cancelar</button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <p id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></p>
-            <datalist id="categorias"></datalist>
-        </section>
+                <p id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></p>
+                <datalist id="categorias"></datalist>
+            </section>
 
-        <section class="painel painel-arquivo" aria-labelledby="titulo-arquivo">
-            <h2 id="titulo-arquivo">Arquivo em bytes</h2>
-            <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros. Cada linha da grade é um registro, e cada cor é um campo.</p>
-            <div class="barra-arquivo">
-                <p id="resumo-arquivo" class="resumo-arquivo"></p>
-                <fieldset class="alternador">
-                    <legend class="visualmente-oculto">Mostrar os bytes em</legend>
-                    <label><input type="radio" name="formato" value="hex" checked><span>Hexadecimal</span></label>
-                    <label><input type="radio" name="formato" value="decimal"><span>Decimal com sinal</span></label>
-                </fieldset>
-            </div>
-            <ul class="legenda" aria-label="Legenda das cores da grade">
-                <li><span class="amostra campo-cabecalho" aria-hidden="true"></span>Cabeçalho</li>
-                <li><span class="amostra campo-lapide" aria-hidden="true"></span>Lápide</li>
-                <li><span class="amostra campo-tamanho" aria-hidden="true"></span>Tamanho do registro</li>
-                <li><span class="amostra campo-id" aria-hidden="true"></span>ID</li>
-                <li><span class="amostra campo-nome" aria-hidden="true"></span>Nome</li>
-                <li><span class="amostra campo-categoria" aria-hidden="true"></span>Categoria</li>
-                <li><span class="amostra campo-preco" aria-hidden="true"></span>Preço</li>
-                <li><span class="amostra campo-estoque" aria-hidden="true"></span>Estoque</li>
-                <li><span class="amostra campo-data" aria-hidden="true"></span>Data de cadastro</li>
-                <li><span class="amostra campo-sobra" aria-hidden="true"></span>Sobra</li>
-                <li><span class="amostra amostra-prefixo" aria-hidden="true"></span>Tamanho do texto</li>
-                <li><span class="amostra amostra-excluida" aria-hidden="true"></span>Registro excluído</li>
-            </ul>
-            <ol id="grade" class="grade" aria-label="Registros do arquivo, na ordem em que estão gravados"></ol>
-            <div id="detalhes-byte" class="detalhes" aria-live="polite"></div>
-        </section>
+            <section class="painel painel-passos" aria-labelledby="titulo-passos">
+                <h2 id="titulo-passos">Passo a passo</h2>
+                <p class="descricao">O que a última operação fez no vetor de bytes. Passe o mouse num passo, ou chegue nele com o Tab, para ver os bytes dele na grade.</p>
+                <p id="operacao-passos" class="operacao-passos" hidden></p>
+                <ol id="lista-passos" class="lista-passos">
+                    <li class="passo-vazio">Faça uma operação para ver aqui o que ela fez no arquivo.</li>
+                </ol>
+            </section>
+        </div>
 
-        <section class="painel painel-produtos" aria-labelledby="titulo-produtos">
-            <h2 id="titulo-produtos">Produtos no arquivo</h2>
-            <p class="descricao">Lista montada lendo o vetor de bytes do começo ao fim.</p>
-            <div id="tabela-produtos" class="tabela-rolagem" role="group" aria-labelledby="titulo-produtos" tabindex="0">
-                <table class="tabela-produtos">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="numero">ID</th>
-                            <th scope="col">Nome</th>
-                            <th scope="col">Categoria</th>
-                            <th scope="col" class="numero">Preço</th>
-                            <th scope="col" class="numero">Estoque</th>
-                            <th scope="col">Cadastro</th>
-                            <th scope="col"><span class="visualmente-oculto">Ações</span></th>
-                        </tr>
-                    </thead>
-                    <tbody id="corpo-tabela"></tbody>
-                </table>
-            </div>
-            <div id="cartoes-produtos" class="resultado cartoes-produtos"></div>
-            <p id="tabela-vazia" class="vazio" hidden>Nenhum produto no arquivo ainda. Use a aba Incluir para cadastrar o primeiro.</p>
-        </section>
+        <div class="coluna">
+            <section class="painel painel-arquivo" aria-labelledby="titulo-arquivo">
+                <h2 id="titulo-arquivo">Arquivo em bytes</h2>
+                <p class="descricao">O conteúdo completo do arquivo: um cabeçalho de 4 bytes seguido dos registros. Cada linha da grade é um registro, e cada cor é um campo.</p>
+                <div class="barra-arquivo">
+                    <p id="resumo-arquivo" class="resumo-arquivo"></p>
+                    <fieldset class="alternador">
+                        <legend class="visualmente-oculto">Mostrar os bytes em</legend>
+                        <label><input type="radio" name="formato" value="hex" checked><span>Hexadecimal</span></label>
+                        <label><input type="radio" name="formato" value="decimal"><span>Decimal com sinal</span></label>
+                    </fieldset>
+                </div>
+                <ul class="legenda" aria-label="Legenda das cores da grade">
+                    <li><span class="amostra campo-cabecalho" aria-hidden="true"></span>Cabeçalho</li>
+                    <li><span class="amostra campo-lapide" aria-hidden="true"></span>Lápide</li>
+                    <li><span class="amostra campo-tamanho" aria-hidden="true"></span>Tamanho do registro</li>
+                    <li><span class="amostra campo-id" aria-hidden="true"></span>ID</li>
+                    <li><span class="amostra campo-nome" aria-hidden="true"></span>Nome</li>
+                    <li><span class="amostra campo-categoria" aria-hidden="true"></span>Categoria</li>
+                    <li><span class="amostra campo-preco" aria-hidden="true"></span>Preço</li>
+                    <li><span class="amostra campo-estoque" aria-hidden="true"></span>Estoque</li>
+                    <li><span class="amostra campo-data" aria-hidden="true"></span>Data de cadastro</li>
+                    <li><span class="amostra campo-sobra" aria-hidden="true"></span>Sobra</li>
+                    <li><span class="amostra amostra-prefixo" aria-hidden="true"></span>Tamanho do texto</li>
+                    <li><span class="amostra amostra-excluida" aria-hidden="true"></span>Registro excluído</li>
+                    <li><span class="amostra amostra-alterado" aria-hidden="true"></span>Alterado na última operação</li>
+                </ul>
+                <ol id="grade" class="grade" aria-label="Registros do arquivo, na ordem em que estão gravados"></ol>
+                <div id="detalhes-byte" class="detalhes" aria-live="polite"></div>
+            </section>
+
+            <section class="painel painel-produtos" aria-labelledby="titulo-produtos">
+                <h2 id="titulo-produtos">Produtos no arquivo</h2>
+                <p class="descricao">Lista montada lendo o vetor de bytes do começo ao fim.</p>
+                <div id="tabela-produtos" class="tabela-rolagem" role="group" aria-labelledby="titulo-produtos" tabindex="0">
+                    <table class="tabela-produtos">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="numero">ID</th>
+                                <th scope="col">Nome</th>
+                                <th scope="col">Categoria</th>
+                                <th scope="col" class="numero">Preço</th>
+                                <th scope="col" class="numero">Estoque</th>
+                                <th scope="col">Cadastro</th>
+                                <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela"></tbody>
+                    </table>
+                </div>
+                <div id="cartoes-produtos" class="resultado cartoes-produtos"></div>
+                <p id="tabela-vazia" class="vazio" hidden>Nenhum produto no arquivo ainda. Use a aba Incluir para cadastrar o primeiro.</p>
+            </section>
+        </div>
     </main>
 
     <footer class="rodape">
