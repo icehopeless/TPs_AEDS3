@@ -303,3 +303,104 @@ Sugestão de roteiro para a demonstração:
   **Sim.** O trabalho foi desenvolvido pelo próprio grupo, a partir do enunciado da disciplina e dos conhecimentos trabalhados em AEDS III. A implementação possui organização, interface, visualização de bytes, mensagens, validações e operações especiais desenvolvidas especificamente para este projeto.
 
 
+
+## Avaliação com usuários — TP4
+
+Como o trabalho possui caráter extensionista, a aplicação foi avaliada por **10 alunos que estão cursando ou já cursaram AEDS III**. O objetivo da avaliação foi verificar se o sistema é útil para compreender a forma como os dados são armazenados em arquivos e se as operações CRUD e a visualização dos bytes são fáceis de utilizar.
+
+O questionário utilizou uma escala Likert de 1 a 5:
+
+- **1** — Discordo totalmente;
+- **2** — Discordo;
+- **3** — Neutro;
+- **4** — Concordo;
+- **5** — Concordo totalmente.
+
+### Imagens do formulário aplicado
+
+
+<img src="relatorio_tp4_assets/forms1.png" alt="Afirmativas de utilidade do formulário de avaliação">
+
+
+
+<img src="relatorio_tp4_assets/forms2.png/" alt="Afirmativas de usabilidade do formulário de avaliação">
+
+
+
+<img src="relatorio_tp4_assets/forms3.png" alt="Campo de observação opcional do formulário">
+
+<img src="relatorio_tp4_assets/forms4.png" alt="Campo de observação opcional do formulário">
+
+### Roteiro utilizado na avaliação
+
+Antes do início, foi explicado aos participantes o layout da aplicação: à esquerda ficam as operações e o painel **Passo a passo**; à direita ficam a visualização do **Arquivo em bytes** e a tabela **Produtos no arquivo**. Em seguida, os participantes realizaram as operações do CRUD e observaram como cada ação era refletida na interface e no arquivo de dados.
+
+O roteiro aplicado foi o seguinte:
+
+1. Clicar em **Carregar exemplos** e observar os produtos inseridos na tabela e os registros apresentados na grade de bytes.
+2. Na aba **Incluir**, cadastrar um produto escolhido pelo próprio participante, preenchendo nome, categoria, preço e estoque ou o próprio exemplo carregado.
+3. Verificar a mensagem de sucesso, o ID gerado, a inclusão do produto na tabela e o novo registro na visualização em bytes.
+4. Na aba **Buscar**, procurar pelo produto cadastrado utilizando parte do nome e verificar se ele é encontrado.
+5. Pesquisar novamente utilizando o ID gerado para o produto.
+6. Na aba **Alterar**, carregar o produto cadastrado e modificar pelo menos um de seus dados, como nome, categoria, preço ou estoque.
+7. Salvar a alteração e observar a mensagem exibida, a tabela, a grade de bytes e o painel **Passo a passo**.
+8. Na aba **Excluir**, carregar um produto e confirmar a exclusão.
+9. Observar que o produto deixa de aparecer entre os registros válidos e que sua lápide passa a indicar um registro excluído.
+10. Na visualização do arquivo, passar o mouse e clicar em bytes para consultar seus detalhes. Alternar entre hexadecimal e decimal com sinal.
+11. Observar os bytes destacados ao passar o mouse ou utilizar o teclado sobre os itens do painel **Passo a passo**.
+
+### Médias das respostas por pergunta
+
+| Código | Afirmação resumida | Média |
+|---|---|---:|
+| U1 | Compreensão da conversão e do armazenamento de produtos em bytes | **4,6** |
+| U2 | Relação entre as cores dos bytes e os campos do produto | **4,5** |
+| U3 | Compreensão da leitura e modificação do arquivo pelo passo a passo | **4,4** |
+| U4 | Compreensão da exclusão lógica por meio da lápide | **4,5** |
+| U5 | Utilidade para estudar operações CRUD em arquivos | **4,6** |
+| U6 | Compreensão da diferença entre registros excluídos e válidos após compactação | **4,5** |
+| U7 | Compreensão de serialização, leitura e escrita de registros | **4,7** |
+| S1 | Facilidade para encontrar as funções principais | **4,6** |
+| S2 | Realização das tarefas sem treinamento prévio | **4,5** |
+| S3 | Clareza dos nomes dos botões, abas e campos | **4,6** |
+| S4 | Clareza e utilidade das mensagens | **4,6** |
+| S5 | Facilidade de interpretação da tabela e da visualização do arquivo | **4,6** |
+| S6 | Facilidade para aprender a interagir com a grade de bytes | **4,6** |
+| S7 | Clareza sobre o que fazer em cada etapa | **4,7** |
+| S8 | Satisfação geral com a experiência de uso | **4,7** |
+
+### Médias por categoria
+
+| Categoria | Perguntas consideradas | Média |
+|---|---|---:|
+| **Eficiência da aplicação** | U3, U5, U6 e U7 | **4,55** |
+| **Facilidade de uso das funções** | S1, S2, S3, S6 e S7 | **4,60** |
+| **Clareza das mensagens e informações** | S3, S4 e S7 | **4,63** |
+| **Intuitividade** | S1, S2, S3, S5, S6 e S7 | **4,60** |
+| **Satisfação geral** | S8 | **4,70** |
+
+### Médias gerais
+
+| Grupo | Média |
+|---|---:|
+| **Utilidade geral — U1 a U7** | **4,54** |
+| **Usabilidade geral — S1 a S8** | **4,61** |
+| **Média geral do questionário** | **4,58** |
+
+### Análise dos resultados
+
+A aplicação obteve **média geral de 4,58 pontos**, em uma escala de 1 a 5, considerando as 150 respostas dos 10 participantes. O resultado indica uma avaliação bastante positiva do sistema.
+
+A maior média foi registrada na categoria **Satisfação geral**, com **4,70 pontos**. Entre as categorias compostas, a melhor avaliação foi **Clareza das mensagens e informações**, com média **4,63**. Isso indica que os participantes consideraram compreensíveis os nomes dos elementos, as mensagens apresentadas e as instruções da aplicação.
+
+A média geral de **utilidade** foi **4,54**, enquanto a média geral de **usabilidade** foi **4,61**. Portanto, os participantes consideraram que a aplicação contribui tanto para o estudo do armazenamento de dados em arquivos quanto para a realização das operações CRUD.
+
+A pergunta com menor média foi a **U3**, sobre o auxílio do painel de passo a passo na compreensão da leitura e modificação do arquivo, com **4,40 pontos**. Apesar de ainda ser uma avaliação positiva, esse resultado indica que o painel pode ser aprimorado para tornar o processo de leitura e alteração dos registros ainda mais claro.
+
+Uma observação registrada pelos participantes foi:
+
+> “Não sei se consegui identificar direito, mas os IDs poderiam ficar registrados em algum lugar para conseguir puxar depois.”
+
+Essa observação sugere como melhoria a criação de uma identificação mais visível ou de um histórico dos IDs dos produtos cadastrados. Assim, uma versão futura poderia apresentar os IDs em uma área de referência mais destacada ou manter um histórico dos produtos incluídos durante a sessão.
+
+De modo geral, os usuários consideraram o sistema útil, claro e satisfatório. As médias também mostram que a aplicação foi considerada fácil de usar e suficientemente intuitiva para a execução das tarefas propostas. Como melhoria principal, recomenda-se tornar o acompanhamento dos IDs e o funcionamento do painel de passo a passo ainda mais evidentes.
