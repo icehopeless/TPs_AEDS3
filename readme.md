@@ -290,7 +290,8 @@ Sugestão de roteiro para a demonstração:
 - **O trabalho foi criado apenas com HTML, CSS e JS?**  <br>
   **Sim.** A aplicação foi desenvolvida somente com HTML para a estrutura da página, CSS para a estilização e JavaScript para a implementação do CRUD, da persistência no localStorage, da serialização dos produtos e da visualização dos bytes.
 
-- **O relatório do trabalho foi entregue no APC?** 
+- **O relatório do trabalho foi entregue no APC?** <bv>
+   **Sim.** O relatório em formato PDF na aba de comentários da APC como REGISTRO DE INFORMAÇÃO
 
 
 - **O trabalho está completo e funcionando sem erros de execução?** <br>
